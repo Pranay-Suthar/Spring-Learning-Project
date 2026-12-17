@@ -30,7 +30,7 @@ public class UserController {
     @PostMapping
     public ResponseEntity<User> createUser(@RequestBody User user) {
         try {
-            service.saveEntry(user);
+            service.saveUser(user);
             return new ResponseEntity<>(user, HttpStatus.CREATED);
         } catch (Exception e){
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
@@ -76,7 +76,7 @@ public class UserController {
 
         userInDB.setUsername(user.getUsername());
         userInDB.setPassword(user.getPassword());
-        service.saveEntry(userInDB);
+        service.saveUser(userInDB);
         return new ResponseEntity<>(userInDB, HttpStatus.OK);
     }
 

@@ -44,7 +44,8 @@ public class JournalEntryController {
             List<JournalEntry> entries = user.getEntries();
             entries.add(entry);
 
-            userService.saveEntry(user);
+            userService.saveUser(user);
+
             return new ResponseEntity<>(entry, HttpStatus.CREATED);
         } catch (Exception e){
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
@@ -62,18 +63,18 @@ public class JournalEntryController {
     }
 
     @DeleteMapping("/id/{id}")
-    public ResponseEntity<?> deleteJournalEntry(@PathVariable Long id){
-        if (journalService.findById(id).isPresent()){
-            journalService.deleteById(id);
-            return new ResponseEntity<>(HttpStatus.ACCEPTED);
-        } else {
+    public ResponseEntity<?> deleteJournalEntry(@PathVariable Long id) {
+
+        if (journalService.findById(id).isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
 
+        journalService.deleteById(id);
+        return new ResponseEntity<>(HttpStatus.ACCEPTED);
     }
 
-    @PutMapping("/id/{id}")
-    public ResponseEntity<JournalEntry> updateJournalEntry(@PathVariable Long id, @RequestBody JournalEntry newEntry){
+    @PutMapping("/id/{username}/{id}")
+    public ResponseEntity<JournalEntry> updateJournalEntry(@PathVariable Long id, @RequestBody JournalEntry newEntry, @PathVariable String username){
         JournalEntry oldEntry = journalService.findById(id).orElse(null);
 
         if (oldEntry == null){

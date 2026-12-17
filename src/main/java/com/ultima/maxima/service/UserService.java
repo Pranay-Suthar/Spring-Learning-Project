@@ -15,7 +15,7 @@ public class UserService {
         this.repository = repository;
     }
 
-    public User saveEntry(User user){
+    public User saveUser (User user){
         return repository.save(user);
     }
 
