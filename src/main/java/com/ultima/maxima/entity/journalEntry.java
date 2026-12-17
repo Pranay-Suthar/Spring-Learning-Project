@@ -1,11 +1,6 @@
 package com.ultima.maxima.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Data;
 import lombok.Getter;
 import lombok.NonNull;
@@ -31,5 +26,7 @@ public class journalEntry {
     @Column(name = "description")
     private String desc;
 
-
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 }

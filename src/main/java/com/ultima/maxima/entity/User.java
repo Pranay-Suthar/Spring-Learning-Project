@@ -2,18 +2,16 @@ package com.ultima.maxima.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
-import org.springframework.stereotype.Indexed;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "users")
-//@Getter
-//@Setter
 @Data
+@NoArgsConstructor
 public class User {
 
     @Id
@@ -22,12 +20,12 @@ public class User {
 
     @Column(name = "user_name" , unique = true)
     @NonNull
-    private String userName;
+    private String username;
 
     @NonNull
     private String password;
 
-    @ManyToOne
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<journalEntry> entries = new ArrayList<>();
 
 }
