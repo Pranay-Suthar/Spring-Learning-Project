@@ -1,19 +1,17 @@
 package com.ultima.maxima.service;
 import com.ultima.maxima.entity.User;
-import com.ultima.maxima.entity.journalEntry;
-import com.ultima.maxima.repository.journalEntryRepository;
-import com.ultima.maxima.repository.userRepository;
+import com.ultima.maxima.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
-public class userService {
+public class UserService {
 
-    private final userRepository repository;
+    private final UserRepository repository;
 
-    public userService(userRepository repository){
+    public UserService(UserRepository repository){
         this.repository = repository;
     }
 

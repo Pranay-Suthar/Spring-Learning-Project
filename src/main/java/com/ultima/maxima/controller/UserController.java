@@ -1,7 +1,7 @@
 package com.ultima.maxima.controller;
 
 import com.ultima.maxima.entity.User;
-import com.ultima.maxima.service.userService;
+import com.ultima.maxima.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -10,11 +10,11 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/user")
-public class userController {
+public class UserController {
 
-    private final userService service;
+    private final UserService service;
 
-    public userController(userService service) {
+    public UserController(UserService service) {
         this.service = service;
     }
 

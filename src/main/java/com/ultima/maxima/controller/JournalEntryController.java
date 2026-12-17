@@ -1,10 +1,10 @@
 package com.ultima.maxima.controller;
 
-import com.ultima.maxima.entity.journalEntry;
-import com.ultima.maxima.service.journalEntryService;
-import jakarta.persistence.PostUpdate;
+import com.ultima.maxima.entity.JournalEntry;
+import com.ultima.maxima.entity.User;
+import com.ultima.maxima.service.JournalEntryService;
+import com.ultima.maxima.service.UserService;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,28 +14,37 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/journal")
-public class journalEntryController {
+public class JournalEntryController {
 
-    private final journalEntryService service;
-
-    public journalEntryController(journalEntryService service) {
-        this.service = service;
+    private final JournalEntryService journalService;
+    private final UserService userService;
+    
+    public JournalEntryController(JournalEntryService journalService, UserService userService) {
+        this.journalService = journalService;
+        this.userService = userService;
     }
 
-    @GetMapping
-    public ResponseEntity<List<journalEntry>> getAll() {
-        List<journalEntry> list = service.getAll();
+    @GetMapping("{username}")
+    public ResponseEntity<List<JournalEntry>> getAllJournalEntriesOfUser(@PathVariable String username) {
+        User user = userService.findByUserName(username);
+        List<JournalEntry> list = user.getEntries();
         if (list != null && !list.isEmpty()){
             return new ResponseEntity<>(list, HttpStatus.OK);
         }
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
-    @PostMapping
-    public ResponseEntity<journalEntry> createEntry(@RequestBody journalEntry entry) {
+    @PostMapping("{username}")
+    public ResponseEntity<JournalEntry> createEntry(@PathVariable String username, @RequestBody JournalEntry entry) {
         try {
+            User user = userService.findByUserName(username);
+
             entry.setDate(LocalDateTime.now());
-            service.saveEntry(entry);
+            entry.setUser(user);
+            List<JournalEntry> entries = user.getEntries();
+            entries.add(entry);
+
+            userService.saveEntry(user);
             return new ResponseEntity<>(entry, HttpStatus.CREATED);
         } catch (Exception e){
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
@@ -44,8 +53,8 @@ public class journalEntryController {
     }
 
     @GetMapping("/id/{id}")
-    public ResponseEntity<journalEntry> getJournalEntryById(@PathVariable Long id){
-        Optional<journalEntry> journalEntry = service.findById(id);
+    public ResponseEntity<JournalEntry> getJournalEntryById(@PathVariable Long id){
+        Optional<JournalEntry> journalEntry = journalService.findById(id);
         if (journalEntry.isPresent()){
             return new ResponseEntity<>(journalEntry.get(), HttpStatus.OK);
         }
@@ -54,8 +63,8 @@ public class journalEntryController {
 
     @DeleteMapping("/id/{id}")
     public ResponseEntity<?> deleteJournalEntry(@PathVariable Long id){
-        if (service.findById(id).isPresent()){
-            service.deleteById(id);
+        if (journalService.findById(id).isPresent()){
+            journalService.deleteById(id);
             return new ResponseEntity<>(HttpStatus.ACCEPTED);
         } else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -64,15 +73,15 @@ public class journalEntryController {
     }
 
     @PutMapping("/id/{id}")
-    public ResponseEntity<journalEntry> updateJournalEntry(@PathVariable Long id, @RequestBody journalEntry newEntry){
-        journalEntry oldEntry = service.findById(id).orElse(null);
+    public ResponseEntity<JournalEntry> updateJournalEntry(@PathVariable Long id, @RequestBody JournalEntry newEntry){
+        JournalEntry oldEntry = journalService.findById(id).orElse(null);
 
         if (oldEntry == null){
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         } else {
             oldEntry.setName(newEntry.getName() != null && !newEntry.getName().isEmpty() ? newEntry.getName() : oldEntry.getName());
             oldEntry.setDesc(newEntry.getDesc() != null && !newEntry.getDesc().isEmpty() ? newEntry.getDesc() : oldEntry.getDesc());
-            service.saveEntry(oldEntry);
+            journalService.saveEntry(oldEntry);
         }
 
         return new ResponseEntity<>(oldEntry, HttpStatus.ACCEPTED);

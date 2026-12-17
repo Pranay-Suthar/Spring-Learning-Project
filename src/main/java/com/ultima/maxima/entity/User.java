@@ -1,5 +1,6 @@
 package com.ultima.maxima.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -26,6 +27,7 @@ public class User {
     private String password;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<journalEntry> entries = new ArrayList<>();
+    @JsonManagedReference
+    private List<JournalEntry> entries = new ArrayList<>();
 
 }
