@@ -30,4 +30,6 @@ public class User {
     @JsonManagedReference
     private List<JournalEntry> entries = new ArrayList<>();
 
+    private List<String> roles;
+
 }
