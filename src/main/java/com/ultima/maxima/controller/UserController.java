@@ -23,16 +23,7 @@ public class UserController {
         this.service = service;
     }
 
-//    @DeleteMapping
-//    public ResponseEntity<?> deleteUser(@RequestBody User user){
-//        if (service.findById(id).isPresent()){
-//            service.deleteById(id);
-//            return new ResponseEntity<>(HttpStatus.ACCEPTED);
-//        } else {
-//            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-//        }
-//
-//    }
+
 
     @PreAuthorize("#username == authentication.name")
     @GetMapping("/{username}")
@@ -75,4 +66,18 @@ public class UserController {
         return new ResponseEntity<>("Password Changed Successfully!!!!", HttpStatus.OK);
     }
 
+    @PreAuthorize("#username == authentication.name")
+    @DeleteMapping("/{username}")
+    public ResponseEntity<?> deleteUser(@PathVariable String username){
+
+        User userInDB = service.findByUsername(username);
+
+        if (userInDB == null){
+            return new ResponseEntity<>("User Not Found!!!!!!!", HttpStatus.NOT_FOUND);
+        } else {
+            service.deleteById(userInDB.getId());
+            return new ResponseEntity<>("User Deleted Successfully!!!!!!!!", HttpStatus.OK);
+        }
+
+    }
 }
