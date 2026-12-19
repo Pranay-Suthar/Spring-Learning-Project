@@ -23,15 +23,20 @@ public class UserService {
     public User saveUser(User user) {
         if (user.getPassword() != null && !user.getPassword().startsWith("$2a$") && !user.getPassword().startsWith("$2b$")) {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
+            user.setRoles(Arrays.asList("User"));
         }
         return repository.save(user);
     }
 
-//    public User saveNewUser (User user){
-//        user.setPassword(passwordEncoder.encode(user.getPassword()));
-//        user.setRoles(Arrays.asList("ROLE_USER"));
-//        return repository.save(user);
-//    }
+    public boolean verifyPassword(String username, String oldPassword){
+        User userInDB = repository.findByUsername(username);
+
+        if (userInDB == null) return false;
+
+        return passwordEncoder.matches(oldPassword, userInDB.getPassword());
+
+    }
+
 
     public List<User> getAll() {
         return repository.findAll();
@@ -45,7 +50,7 @@ public class UserService {
         repository.deleteById(id);
     }
 
-    public User findByUserName(String username){
+    public User findByUsername(String username){
         return repository.findByUsername(username);
     }
 

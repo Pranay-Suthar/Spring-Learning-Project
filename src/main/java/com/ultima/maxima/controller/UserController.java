@@ -1,9 +1,14 @@
 package com.ultima.maxima.controller;
 
+import com.ultima.maxima.dto.PasswordChangeRequest;
+import com.ultima.maxima.dto.UserUpdateRequest;
 import com.ultima.maxima.entity.User;
 import com.ultima.maxima.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,34 +23,6 @@ public class UserController {
         this.service = service;
     }
 
-    @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
-        List<User> list = service.getAll();
-        if (list != null && !list.isEmpty()){
-            return new ResponseEntity<>(list, HttpStatus.OK);
-        }
-        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-    }
-
-    @PostMapping
-    public ResponseEntity<User> createUser(@RequestBody User user) {
-        try {
-            service.saveUser(user);
-            return new ResponseEntity<>(user, HttpStatus.CREATED);
-        } catch (Exception e){
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-        }
-    }
-
-//    @GetMapping("/id/{id}")
-//    public ResponseEntity<journalEntry> getJournalEntryById(@PathVariable Long id){
-//        Optional<journalEntry> journalEntry = service.findById(id);
-//        if (journalEntry.isPresent()){
-//            return new ResponseEntity<>(journalEntry.get(), HttpStatus.OK);
-//        }
-//        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-//    }
-
 //    @DeleteMapping
 //    public ResponseEntity<?> deleteUser(@RequestBody User user){
 //        if (service.findById(id).isPresent()){
@@ -57,27 +34,45 @@ public class UserController {
 //
 //    }
 
+    @PreAuthorize("#username == authentication.name")
     @GetMapping("/{username}")
     public ResponseEntity<User> getUserByUsername(@PathVariable String username) {
-        User user = service.findByUserName(username);
-        if (user != null) {
-            return new ResponseEntity<>(user, HttpStatus.OK);
+        User userInDB = service.findByUsername(username);
+        if (userInDB != null) {
+            return new ResponseEntity<>(userInDB, HttpStatus.OK);
         }
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
+    @PreAuthorize("#username == authentication.name")
     @PutMapping("/{username}")
-    public ResponseEntity<User> updateUser(@PathVariable String username, @RequestBody User user) {
-        User userInDB = service.findByUserName(username);
+    public ResponseEntity<User> updateUser(@PathVariable String username, @RequestBody UserUpdateRequest userUpdateRequest) {
+        User userInDB = service.findByUsername(username);
 
-        if (userInDB == null) {
+        if (userInDB == null)
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
 
-        userInDB.setUsername(user.getUsername());
-        userInDB.setPassword(user.getPassword());
+        if (userInDB.getUsername() != null)
+                userInDB.setUsername(userUpdateRequest.getUsername());
+
         service.saveUser(userInDB);
         return new ResponseEntity<>(userInDB, HttpStatus.OK);
+    }
+
+    @PreAuthorize("#username == authentication.name")
+    @RequestMapping("/{username}/password")
+    public ResponseEntity<?> changePassword(@PathVariable String username, @RequestBody PasswordChangeRequest request){
+
+        User userInDB = service.findByUsername(username);
+
+        if (!service.verifyPassword(username, request.getOldPassword())){
+            return new ResponseEntity<>("Wrong Password!!!!!!!!", HttpStatus.UNAUTHORIZED);
+        }
+
+        userInDB.setPassword(new BCryptPasswordEncoder().encode(request.getNewPassword()));
+        service.saveUser(userInDB);
+
+        return new ResponseEntity<>("Password Changed Successfully!!!!", HttpStatus.OK);
     }
 
 }

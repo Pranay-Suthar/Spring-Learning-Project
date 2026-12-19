@@ -26,7 +26,7 @@ public class JournalEntryController {
 
     @GetMapping("{username}")
     public ResponseEntity<List<JournalEntry>> getAllJournalEntriesOfUser(@PathVariable String username) {
-        User user = userService.findByUserName(username);
+        User user = userService.findByUsername(username);
         List<JournalEntry> list = user.getEntries();
         if (list != null && !list.isEmpty()){
             return new ResponseEntity<>(list, HttpStatus.OK);
@@ -37,7 +37,7 @@ public class JournalEntryController {
     @PostMapping("{username}")
     public ResponseEntity<JournalEntry> createEntry(@PathVariable String username, @RequestBody JournalEntry entry) {
         try {
-            User user = userService.findByUserName(username);
+            User user = userService.findByUsername(username);
 
             entry.setDate(LocalDateTime.now());
             entry.setUser(user);
