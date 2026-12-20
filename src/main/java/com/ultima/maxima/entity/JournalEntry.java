@@ -24,7 +24,7 @@ public class JournalEntry {
     @Column(name = "description")
     private String desc;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id")
     @JsonBackReference
     private User user;

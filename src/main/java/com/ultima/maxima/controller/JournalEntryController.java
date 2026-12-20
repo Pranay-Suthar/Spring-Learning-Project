@@ -6,9 +6,11 @@ import com.ultima.maxima.service.JournalEntryService;
 import com.ultima.maxima.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,68 +26,76 @@ public class JournalEntryController {
         this.userService = userService;
     }
 
-    @GetMapping("{username}")
+    @PreAuthorize("#username == authentication.name")
+    @GetMapping("/{username}")
     public ResponseEntity<List<JournalEntry>> getAllJournalEntriesOfUser(@PathVariable String username) {
         User user = userService.findByUsername(username);
         List<JournalEntry> list = user.getEntries();
-        if (list != null && !list.isEmpty()){
+        if (list == null)
+            list = new ArrayList<>();
+        if (list.isEmpty()){
             return new ResponseEntity<>(list, HttpStatus.OK);
         }
-        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(list, HttpStatus.OK);
     }
 
+    @PreAuthorize("#username == authentication.name")
     @PostMapping("{username}")
-    public ResponseEntity<JournalEntry> createEntry(@PathVariable String username, @RequestBody JournalEntry entry) {
-        try {
-            User user = userService.findByUsername(username);
+    public ResponseEntity<?> createEntry(@PathVariable String username, @RequestBody JournalEntry entry) {
 
+        User user = userService.findByUsername(username);
+
+        if (user == null)
+            return new ResponseEntity<>("User Not Found", HttpStatus.NOT_FOUND);
+        else {
             entry.setDate(LocalDateTime.now());
             entry.setUser(user);
-            List<JournalEntry> entries = user.getEntries();
-            entries.add(entry);
 
+            if (user.getEntries() == null) {
+                user.setEntries(new ArrayList<>());
+            }
+
+            user.getEntries().add(entry);
             userService.saveUser(user);
 
             return new ResponseEntity<>(entry, HttpStatus.CREATED);
-        } catch (Exception e){
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
 
     }
 
-    @GetMapping("/id/{id}")
-    public ResponseEntity<JournalEntry> getJournalEntryById(@PathVariable Long id){
-        Optional<JournalEntry> journalEntry = journalService.findById(id);
-        if (journalEntry.isPresent()){
-            return new ResponseEntity<>(journalEntry.get(), HttpStatus.OK);
-        }
-        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-    }
-
-    @DeleteMapping("/id/{id}")
-    public ResponseEntity<?> deleteJournalEntry(@PathVariable Long id) {
-
-        if (journalService.findById(id).isEmpty()) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-
-        journalService.deleteById(id);
-        return new ResponseEntity<>(HttpStatus.ACCEPTED);
-    }
-
-    @PutMapping("/id/{username}/{id}")
-    public ResponseEntity<JournalEntry> updateJournalEntry(@PathVariable Long id, @RequestBody JournalEntry newEntry, @PathVariable String username){
+    @PreAuthorize("#username == authentication.name")
+    @PutMapping("/{username}/{id}")
+    public ResponseEntity<?> updateJournalEntry(@PathVariable String username, @PathVariable Long id, @RequestBody JournalEntry newEntry){
         JournalEntry oldEntry = journalService.findById(id).orElse(null);
 
-        if (oldEntry == null){
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        if (oldEntry == null)
+            return new ResponseEntity<>("Entry Not Found", HttpStatus.NOT_FOUND);
+        else if (!oldEntry.getUser().getUsername().equals(username)) {
+            return new ResponseEntity<>("You can only update your own entries", HttpStatus.FORBIDDEN);
         } else {
             oldEntry.setName(newEntry.getName() != null && !newEntry.getName().isEmpty() ? newEntry.getName() : oldEntry.getName());
             oldEntry.setDesc(newEntry.getDesc() != null && !newEntry.getDesc().isEmpty() ? newEntry.getDesc() : oldEntry.getDesc());
             journalService.saveEntry(oldEntry);
         }
 
-        return new ResponseEntity<>(oldEntry, HttpStatus.ACCEPTED);
+        return new ResponseEntity<>(oldEntry, HttpStatus.OK);
+
+    }
+
+    @PreAuthorize("#username == authentication.name")
+    @DeleteMapping("/{username}/{id}")
+    public ResponseEntity<?> deleteJournalEntry(@PathVariable Long id, @PathVariable String username) {
+
+        JournalEntry entry = journalService.findById(id).orElse(null);
+
+        if (entry == null) {
+            return new ResponseEntity<>("Entry Not Found", HttpStatus.NOT_FOUND);
+        } else if (!entry.getUser().getUsername().equals(username)){
+            return new ResponseEntity<>("You can only delete your own entries", HttpStatus.FORBIDDEN);
+        } else {
+            journalService.deleteById(id);
+            return new ResponseEntity<>("Entry Deleted Successfully!!!!", HttpStatus.OK);
+        }
 
     }
 
