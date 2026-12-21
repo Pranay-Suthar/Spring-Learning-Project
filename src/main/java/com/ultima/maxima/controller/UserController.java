@@ -23,8 +23,6 @@ public class UserController {
         this.service = service;
     }
 
-
-
     @PreAuthorize("#username == authentication.name")
     @GetMapping("/{username}")
     public ResponseEntity<User> getUserByUsername(@PathVariable String username) {
@@ -51,7 +49,7 @@ public class UserController {
     }
 
     @PreAuthorize("#username == authentication.name")
-    @RequestMapping("/{username}/password")
+    @PutMapping("/{username}/password")
     public ResponseEntity<?> changePassword(@PathVariable String username, @RequestBody PasswordChangeRequest request){
 
         User userInDB = service.findByUsername(username);

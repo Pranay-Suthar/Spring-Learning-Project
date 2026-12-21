@@ -28,6 +28,14 @@ public class UserService {
         return repository.save(user);
     }
 
+    public User saveUserAsAdmin(User user) {
+        if (user.getPassword() != null && !user.getPassword().startsWith("$2a$") && !user.getPassword().startsWith("$2b$")) {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+            user.setRoles(Arrays.asList("ADMIN"));
+        }
+        return repository.save(user);
+    }
+
     public boolean verifyPassword(String username, String oldPassword){
         User userInDB = repository.findByUsername(username);
 
