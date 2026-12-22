@@ -19,12 +19,13 @@ public class PublicController {
 
     @PostMapping
     public ResponseEntity<User> createUser(@RequestBody User user) {
-        try {
-            service.saveUser(user);
+
+        if (service.saveUser(user)){
             return new ResponseEntity<>(user, HttpStatus.CREATED);
-        } catch (Exception e){
+        } else {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
+
     }
 
 }

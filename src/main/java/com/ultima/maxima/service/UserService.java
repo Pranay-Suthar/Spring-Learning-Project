@@ -1,6 +1,8 @@
 package com.ultima.maxima.service;
 import com.ultima.maxima.entity.User;
 import com.ultima.maxima.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -8,8 +10,11 @@ import org.springframework.stereotype.Service;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.logging.Logger;
+
 
 @Service
+@Slf4j
 public class UserService {
 
     private final UserRepository repository;
@@ -20,20 +25,28 @@ public class UserService {
         this.repository = repository;
     }
 
-    public User saveUser(User user) {
+    public boolean saveUser(User user) {
         if (user.getPassword() != null && !user.getPassword().startsWith("$2a$") && !user.getPassword().startsWith("$2b$")) {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
             user.setRoles(Arrays.asList("User"));
+            repository.save(user);
+            return true;
+        } else {
+            log.error("USER details are incomplete , Try Again");
+            return false;
         }
-        return repository.save(user);
     }
 
-    public User saveUserAsAdmin(User user) {
+    public boolean saveUserAsAdmin(User user) {
         if (user.getPassword() != null && !user.getPassword().startsWith("$2a$") && !user.getPassword().startsWith("$2b$")) {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
             user.setRoles(Arrays.asList("ADMIN"));
+            repository.save(user);
+            return true;
+        } else {
+            log.error("ADMIN details are incomplete , Try Again");
+            return false;
         }
-        return repository.save(user);
     }
 
     public boolean verifyPassword(String username, String oldPassword){
