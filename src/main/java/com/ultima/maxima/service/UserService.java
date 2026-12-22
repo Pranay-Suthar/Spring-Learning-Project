@@ -26,6 +26,12 @@ public class UserService {
     }
 
     public boolean saveUser(User user) {
+
+        if (user.getUsername() == null || user.getUsername().isBlank()){
+            log.error("Username is Blank");
+            return false;
+        }
+
         if (user.getPassword() != null && !user.getPassword().startsWith("$2a$") && !user.getPassword().startsWith("$2b$")) {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
             user.setRoles(Arrays.asList("User"));
@@ -38,6 +44,12 @@ public class UserService {
     }
 
     public boolean saveUserAsAdmin(User user) {
+
+        if (user.getUsername() == null || user.getUsername().isBlank()){
+            log.error("Username is Blank");
+            return false;
+        }
+
         if (user.getPassword() != null && !user.getPassword().startsWith("$2a$") && !user.getPassword().startsWith("$2b$")) {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
             user.setRoles(Arrays.asList("ADMIN"));
