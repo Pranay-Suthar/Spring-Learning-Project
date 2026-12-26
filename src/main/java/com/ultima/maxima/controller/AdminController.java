@@ -2,6 +2,8 @@ package com.ultima.maxima.controller;
 
 import com.ultima.maxima.entity.User;
 import com.ultima.maxima.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,6 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/admin")
+@Tag(name = "ADMIN APIs", description = "APIs to get all users and create Admin")
 public class AdminController {
 
     private final UserService userService;
@@ -21,6 +24,7 @@ public class AdminController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/all-users")
+    @Operation(summary = "Get all users")
     public ResponseEntity<?> getAllUsers(){
         List<User> allUsers = userService.getAll();
 
@@ -32,6 +36,7 @@ public class AdminController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/create-admin")
+    @Operation(summary = "Create Admin from existing user")
     public ResponseEntity<?> createAdmin(@RequestBody User user){
 
         userService.saveUserAsAdmin(user);

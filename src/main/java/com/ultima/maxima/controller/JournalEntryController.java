@@ -4,6 +4,8 @@ import com.ultima.maxima.entity.JournalEntry;
 import com.ultima.maxima.entity.User;
 import com.ultima.maxima.service.JournalEntryService;
 import com.ultima.maxima.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -16,6 +18,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/journal")
+@Tag(name = "1. Journal Entries", description = "Public APIs to Read, Create, Update and Delete Journal Entry")
 public class JournalEntryController {
 
     private final JournalEntryService journalService;
@@ -28,6 +31,7 @@ public class JournalEntryController {
 
     @PreAuthorize("#username == authentication.name")
     @GetMapping("/{username}")
+    @Operation(summary = "Get all entries of user")
     public ResponseEntity<List<JournalEntry>> getAllJournalEntriesOfUser(@PathVariable String username) {
         User user = userService.findByUsername(username);
         List<JournalEntry> list = user.getEntries();
@@ -41,7 +45,8 @@ public class JournalEntryController {
 
     @PreAuthorize("#username == authentication.name")
     @PostMapping("{username}")
-    public ResponseEntity<?> createEntry(@PathVariable String username, @RequestBody JournalEntry entry) {
+    @Operation(summary = "Create entries")
+    public ResponseEntity<String> createEntry(@PathVariable String username, @RequestBody JournalEntry entry) {
 
         User user = userService.findByUsername(username);
 
@@ -58,14 +63,15 @@ public class JournalEntryController {
             user.getEntries().add(entry);
             userService.saveUser(user);
 
-            return new ResponseEntity<>(entry, HttpStatus.CREATED);
+            return new ResponseEntity<>("Entry Created", HttpStatus.CREATED);
         }
 
     }
 
     @PreAuthorize("#username == authentication.name")
     @PutMapping("/{username}/{id}")
-    public ResponseEntity<?> updateJournalEntry(@PathVariable String username, @PathVariable Long id, @RequestBody JournalEntry newEntry){
+    @Operation(summary = "Update entries")
+    public ResponseEntity<String> updateJournalEntry(@PathVariable String username, @PathVariable Long id, @RequestBody JournalEntry newEntry){
         JournalEntry oldEntry = journalService.findById(id).orElse(null);
 
         if (oldEntry == null)
@@ -78,13 +84,14 @@ public class JournalEntryController {
             journalService.saveEntry(oldEntry);
         }
 
-        return new ResponseEntity<>(oldEntry, HttpStatus.OK);
+        return new ResponseEntity<>("Updated Successfully", HttpStatus.OK);
 
     }
 
     @PreAuthorize("#username == authentication.name")
     @DeleteMapping("/{username}/{id}")
-    public ResponseEntity<?> deleteJournalEntry(@PathVariable Long id, @PathVariable String username) {
+    @Operation(summary = "Delete entries")
+    public ResponseEntity<String> deleteJournalEntry(@PathVariable Long id, @PathVariable String username) {
 
         JournalEntry entry = journalService.findById(id).orElse(null);
 

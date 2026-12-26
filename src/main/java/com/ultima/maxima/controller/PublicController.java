@@ -4,6 +4,7 @@ import com.ultima.maxima.entity.User;
 import com.ultima.maxima.service.UserDetailsServiceImpl;
 import com.ultima.maxima.service.UserService;
 import com.ultima.maxima.utilis.JwtUtil;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/public")
 @Slf4j
+@Tag(name = "Public APIs", description = "APIs to SignUp and Login Users")
 public class PublicController {
 
     private final UserService service;
